@@ -27,7 +27,7 @@ export function reportText(s, R) {
     ...list.map(c => `[${LEVEL[c.level]}] ${c.title}: ${c.detail}`)].join('\n');
 }
 
-export function openAnalysis(s, R, { onFix, canPrint, onQuote }) {
+export function openAnalysis(s, R, { onFix, canPrint }) {
   const list = runChecks(R, s), v = verdict(list);
   const head = {
     bad: [t('التصميم لن يعمل كما يجب'), t('مشكلات حرجة: {0}. ابدأ من أعلى الجدول؛ لكل مشكلة زر إصلاح.', [v.bad])],
@@ -65,7 +65,6 @@ export function openAnalysis(s, R, { onFix, canPrint, onQuote }) {
       el('span', { text: t('منحنى المضخة: ') }), el('a', { href: src.url, target: '_blank', rel: 'noopener noreferrer', text: src.title }),
       el('span', { text: t(' ({0} Hz، {1} rpm). {2} الكفاءة وNPSHr تقديريتان لأن الكتالوج لا ينشرهما لهذه الموديلات؛ راجع منحنيات المورد قبل الشراء.', [src.hz, src.rpm, src.notes]) }))),
     el('div', { class: 'no-print', style: 'display:flex;gap:10px;flex-wrap:wrap;margin-top:22px' },
-      onQuote ? el('button', { class: 'btn primary', text: t('اطلب عرض سعر لهذا التصميم'), onclick: onQuote }) : null,
       (() => { const b = el('button', { class: 'btn' }); b.innerHTML = ICON.copy + t('<span>نسخ الملخص</span>'); b.onclick = () => navigator.clipboard.writeText(reportText(s, R)).then(() => toast(t('نُسخ الملخص')), () => toast(t('تعذّر النسخ'))); return b; })(),
       canPrint ? (() => { const b = el('button', { class: 'btn' }); b.innerHTML = ICON.print + t('<span>طباعة / PDF</span>'); b.onclick = () => print(); return b; })() : null));
 

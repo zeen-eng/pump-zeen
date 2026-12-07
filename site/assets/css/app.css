@@ -81,9 +81,3 @@
   .scene-scroll #scene { min-width: 820px; }
   .scroll-hint { display: block; margin: 0; padding: 4px 10px; font-size: 11px; color: var(--ink-3); text-align: center; border-top: 1px solid var(--rule-soft); }
 }
-
-/* نموذج طلب عرض السعر */
-.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-.quote-sum { white-space: pre-wrap; max-height: 180px; overflow: auto; background: var(--sheet-2); border: 1px solid var(--rule); padding: 10px; font-size: 12px; margin: 8px 0 14px; }
-textarea.input { min-height: 72px; resize: vertical; font: inherit; }
-p.bad { color: var(--fault); }
