@@ -42,6 +42,7 @@ export function confirmButton(btn, label, run) {
 const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 export const ICON = {
   play: svg('<path d="M7 5v14l12-7z"/>'),
+  mail: svg('<rect x="3" y="5" width="18" height="14"/><path d="M3 6l9 7 9-7"/>'),
   stop: svg('<rect x="6" y="6" width="12" height="12"/>'),
   doc: svg('<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>'),
   folder: svg('<path d="M3 6h7l2 2h9v11H3z"/>'),

@@ -17,6 +17,7 @@ import { renderInspector, readout } from '../ui/inspector.js';
 import { buildingPicker, pumpPicker } from '../ui/pickers.js';
 import { openAnalysis } from '../ui/analysis.js';
 import { openSaved } from '../ui/saved.js';
+import { openQuote } from '../ui/quote.js';
 import { toast, confirmButton, closeDialog, ICON, LOGO } from '../ui/common.js';
 import { t, langButton } from '../i18n/index.js';
 import { cleanDesign } from '../core/sanitize.js';
@@ -88,7 +89,7 @@ function paint(s, ui, why) {
   else if (R) { const ro = $('#readout'); if (ro) ro.replaceWith(readout(R)); }
   paintStatus(s, ui);
   paintTitle(s);
-  $('#run').disabled = !R; $('#analyze').disabled = !R;
+  $('#run').disabled = !R; $('#analyze').disabled = !R; $('#quoteBtn').disabled = !R;
   $('#run').querySelector('span').textContent = ui.running ? t('إيقاف') : t('تشغيل');
 }
 function paintStatus(s, ui) {
@@ -148,10 +149,12 @@ if (reduceMotion()) document.documentElement.classList.add('reduce');
 
 // ── الأزرار العلوية ──
 $('#analyze').addEventListener('click', () => {
-  const open = () => openAnalysis(getState(), R, { canPrint: auth.canPrint !== false, onFix: f => { update(s => f.apply(s), 'structure'); closeDialog(); toast(t('طُبّق الإصلاح')); open(); } });
+  const open = () => openAnalysis(getState(), R, { onQuote: quote, canPrint: auth.canPrint !== false, onFix: f => { update(s => f.apply(s), 'structure'); closeDialog(); toast(t('طُبّق الإصلاح')); open(); } });
   if (R) open();
 });
 $('#envBtn').addEventListener('click', () => select('env'));
+const quote = () => { if (R) openQuote(getState(), R, { email: me?.email || '', name: me?.name || '' }); };
+$('#quoteBtn').addEventListener('click', quote);
 $('#savedBtn').addEventListener('click', () => guest ? askToSignIn() : openSaved(getState, { currentId, onOpen: (d, id) => { currentId = id; replace(d); }, onSaved: id => { currentId = id; paintTitle(getState()); } }));
 confirmButton($('#newBtn'), t('تأكيد المسح؟'), () => { currentId = null; replace(fresh()); });
 $('#projName').addEventListener('input', e => { update(s => { s.name = e.target.value.slice(0, 60); }, 'value'); });
@@ -196,7 +199,9 @@ function restoreDraft() {
 }
 
 // ── الدخول ──
+let me = null;
 async function start(user) {
+  me = user;
   $('#uname').textContent = user.name;
   $('#app').classList.remove('hidden');
   const admin = await auth.isAdmin(); $('#adminLink')?.classList.toggle('hidden', !admin);

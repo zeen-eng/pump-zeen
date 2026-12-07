@@ -36,8 +36,9 @@ const SAFE = /^\\/(?:[A-Za-z0-9_-]+\\/)*[A-Za-z0-9_-]+\\.(html|css|js|svg|txt|js
 function secure(path, h) { for (const r of RULES) if (match(r.pattern, path)) for (const [k, v] of Object.entries(r.headers)) h.set(k, v); return h; }
 
 export default {
-  async fetch(req) {
+  async fetch(req, env) {
     const url = new URL(req.url);
+    if (url.pathname === '/api/quote') return handleQuote(req, env);
     if (url.hostname === 'www.' + CANONICAL) { url.hostname = CANONICAL; return Response.redirect(url.toString(), 301); }
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
     let path = url.pathname;
@@ -61,5 +62,5 @@ async function notFound(path) {
 }
 `;
 mkdirSync(join(ROOT, 'deploy'), { recursive: true });
-writeFileSync(join(ROOT, 'deploy/edge.js'), code);
+writeFileSync(join(ROOT, 'deploy/edge.js'), code + readFileSync(join(ROOT, 'tools/edge-quote.js'), 'utf8'));
 console.log(`deploy/edge.js ${(code.length / 1024).toFixed(1)} KB → ${REPO}@${COMMIT.slice(0, 7)}`);
