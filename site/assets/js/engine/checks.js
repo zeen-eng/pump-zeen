@@ -2,7 +2,7 @@
 // الفحوصات الهندسية — كل فحص مستقل؛ لإضافة فحص أضف دالة إلى RULES
 // كل دالة تُرجع null أو { level: ok|warn|bad, title, detail, fixes:[{label, apply(state)}] }
 // ═══════════════════════════════════════════════════════════════
-import { MATERIALS, DIAMETERS, VELOCITY } from '../data/materials.js';
+import { MATERIALS, DIAMETERS, VELOCITY, innerD, sizeName } from '../data/materials.js';
 import { PUMP_TYPES, byId } from '../data/pumps.js';
 import { recommendPump, recommendDiameters, requiredLengths, fitToCurve } from './recommend.js';
 import { n1, n2, n0 } from '../core/format.js';
@@ -48,7 +48,7 @@ const RULES = [
       detail: t('NPSH المتاح {0} م، والمطلوب ≈ {1} م (تقديري)، والهامش {2} م. يُفضَّل هامش 1 م أو أكثر.', [n2(R.npsha), n2(R.npshr), n2(m)]),
       fixes: m < 1 ? [
         { label: t('اخفض المضخة إلى الأرض'), apply: s => { s.pump.z = 0; s.pump.x = Math.min(s.pump.x, 2); } },
-        { label: t('كبّر قطر السحب'), apply: s => { s.suction.d = recommendDiameters(Math.max(R.q, R.D.qReq)).suction; } },
+        { label: t('كبّر قطر السحب'), apply: s => { s.suction.d = recommendDiameters(Math.max(R.q, R.D.qReq), s).suction; } },
         switchType('sub', t('استخدم مضخة غاطسة')),
       ] : [] };
   })(),
@@ -67,18 +67,18 @@ const RULES = [
   R => R.L.s && !R.air && (() => {
     const v = R.L.s.V, lim = VELOCITY.suction;
     return { level: v <= lim.max ? 'ok' : v <= lim.hard ? 'warn' : 'bad', title: t('سرعة السحب'),
-      detail: t('{0} م/ث في قطر {1} مم. الموصى به {2}–{3} م/ث.', [n2(v), R.s.suction.d, lim.min, lim.max]),
-      fixes: v > lim.max ? [{ label: t('طبّق القطر الموصى به'), apply: s => { s.suction.d = recommendDiameters(R.q).suction; } }] : [] };
+      detail: t('{0} م/ث في {1} (داخلي {2} مم). الموصى به {3}–{4} م/ث.', [n2(v), sizeName(R.s.suction), innerD(R.s.suction), lim.min, lim.max]),
+      fixes: v > lim.max ? [{ label: t('طبّق القطر الموصى به'), apply: s => { s.suction.d = recommendDiameters(R.q, s).suction; } }] : [] };
   })(),
 
   R => !R.noLift && (() => {
     const v = R.L.d.V, lim = VELOCITY.discharge;
     return { level: (v >= lim.min && v <= lim.max) ? 'ok' : 'warn', title: t('سرعة الدفع'),
-      detail: t('{0} م/ث في قطر {1} مم. النطاق المناسب {2}–{3} م/ث.', [n2(v), R.s.discharge.d, lim.min, lim.max]),
-      fixes: (v < lim.min || v > lim.max) ? [{ label: t('طبّق القطر الموصى به'), apply: s => { s.discharge.d = recommendDiameters(R.q).discharge; } }] : [] };
+      detail: t('{0} م/ث في {1} (داخلي {2} مم). النطاق المناسب {3}–{4} م/ث.', [n2(v), sizeName(R.s.discharge), innerD(R.s.discharge), lim.min, lim.max]),
+      fixes: (v < lim.min || v > lim.max) ? [{ label: t('طبّق القطر الموصى به'), apply: s => { s.discharge.d = recommendDiameters(R.q, s).discharge; } }] : [] };
   })(),
 
-  R => !R.sub && R.s.suction.d < R.s.discharge.d && { level: 'warn', title: t('قطر السحب أصغر من الدفع'),
+  R => !R.sub && innerD(R.s.suction) < innerD(R.s.discharge) - 0.5 && { level: 'warn', title: t('قطر السحب أصغر من الدفع'),
     detail: t('القاعدة العملية أن يساوي قطر السحب قطر الدفع أو يزيد عليه درجة لتقليل فقد السحب.'),
     fixes: [{ label: t('ساوِ قطر السحب'), apply: s => { s.suction.d = s.discharge.d; } }] },
 
@@ -91,8 +91,8 @@ const RULES = [
     detail: t('ارتفاع الضغط عند إغلاق مفاجئ ≈ {0} م (جوكوفسكي). أقصى ضغط {1} بار، وتحمّل {2} {3} بار{4}. صمام عدم رجوع زنبركي سريع الإغلاق يقلل الطرق.', [n1(R.surge), n1(R.pMaxBar), MATERIALS[R.s.discharge.mat].name, n1(R.pnBar), R.derate < 1 ? t(' بعد تخفيض الحرارة') : '']),
     fixes: R.pMaxBar > R.pnBar ? [{ label: t('حوّل الدفع إلى مجلفن'), apply: s => { s.discharge.mat = 'galv'; } }] : [] },
 
-  R => R.pump.maxBar && R.q > 0 && R.pMaxBar > R.pump.maxBar && { level: 'warn', title: t('ضغط جسم المضخة'),
-    detail: t('أقصى ضغط متوقع {0} بار وجسم {1} مصمم لـ {2} بار.', [n1(R.pMaxBar), R.pump.model, R.pump.maxBar]), fixes: [] },
+  R => R.pump.maxBar && R.casingBar > R.pump.maxBar * 0.95 && { level: R.casingBar > R.pump.maxBar ? 'bad' : 'warn', title: t('ضغط جسم المضخة'),
+    detail: t('عند إغلاق صمام الدفع يصل الضغط داخل {0} إلى نحو {1} بار (ضاغط الإغلاق {2} م{3})، والكتالوج يحدد ضغط الجسم بـ {4} بار. لا تشغّل المضخة والصمام مغلق، وركّب صمام أمان أو مفتاح ضغط يفصلها قبل هذا الحد.', [R.pump.model, n1(R.casingBar), n1(R.C.H0), R.inletBar > 0.05 ? t(' + ضغط الدخول {0} بار', [n1(R.inletBar)]) : '', R.pump.maxBar]), fixes: [] },
 
   R => R.tempC > 45 && (R.s.discharge.mat === 'pvc' || (!R.sub && R.s.suction.mat === 'pvc')) && { level: 'bad', title: t('الحرارة ومادة PVC'),
     detail: t('ماء {0}°م يتجاوز حد PVC العادي (45°م).', [n0(R.tempC)]),

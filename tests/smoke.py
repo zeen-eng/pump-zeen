@@ -59,6 +59,10 @@ async def page_with(browser, vp, dark, fake):
     fresh = await ctx.new_page(); await fresh.goto(BASE + 'index.html'); await fresh.wait_for_timeout(300)
     assert await fresh.evaluate("document.documentElement.lang") == 'en', 'English default'
     assert await fresh.is_visible('.lang-switch button[lang=ar]'), 'language switch visible on first page'
+    # guest: designer opens without an account; save asks to sign in
+    await fresh.goto(BASE + 'app.html'); await fresh.wait_for_timeout(500)
+    assert 'app.html' in fresh.url, 'guest stays in designer'
+    assert await fresh.is_visible('#signInBtn'), 'guest sign-up button'
     await fresh.close()
     await ctx.add_init_script("try{if(!localStorage.getItem('pz.lang'))localStorage.setItem('pz.lang','ar')}catch(e){}")
     page = await ctx.new_page(); errs = []

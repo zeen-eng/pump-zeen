@@ -7,7 +7,7 @@
 // النقر يمر عبر data-act ويُعالج في pages/app.js
 // ═══════════════════════════════════════════════════════════════
 import { BUILDINGS } from '../data/buildings.js';
-import { MATERIALS } from '../data/materials.js';
+import { MATERIALS, sizeName } from '../data/materials.js';
 import { n1, n2 } from '../core/format.js';
 import { esc } from '../core/dom.js';
 import { t } from '../i18n/index.js';
@@ -96,7 +96,7 @@ function building(s, sel, appear) {
 function pipe(pts, frac, key, p, water, sel) {
   const pts2 = cutPath(pts, frac), d = P(pts2), w = 3 + p.d / 14;
   const mid = labelPoint(pts2);
-  const lab = t('{0} · {1} Ø{2} · L {3} م', [key === 'suction' ? t('سحب') : t('دفع'), esc(MATERIALS[p.mat].name), p.d, n1(p.L)]);
+  const lab = t('{0} · {1} {2} · L {3} م', [key === 'suction' ? t('سحب') : t('دفع'), esc(MATERIALS[p.mat].name), esc(sizeName(p)), n1(p.L)]);
   const tw = lab.length * 6.3 + 18;
   let wet = '';
   if (water) {

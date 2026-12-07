@@ -4,11 +4,6 @@
 export const CONFIG = {
   siteName: 'pump.zeen',
 
-  // مزوّد تسجيل الدخول:
-  //  'auto'     → Supabase على نطاقك، وحساب Claude داخل معاينة Claude
-  //  'supabase' → دائماً Supabase
-  //  'claude'   → دائماً حساب Claude (المعاينة فقط)
-  authProvider: 'auto',
 
   // من لوحة Supabase: Project Settings → API
   // (المفتاح العام publishable/anon آمن للنشر؛ لا تضع هنا service_role أبداً)

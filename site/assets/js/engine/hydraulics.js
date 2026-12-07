@@ -1,6 +1,6 @@
 // فقد الاحتكاك والفقد الموضعي في المواسير
 import { G } from './water.js';
-import { MATERIALS, FITTINGS } from '../data/materials.js';
+import { MATERIALS, FITTINGS, DIAMETERS, innerD } from '../data/materials.js';
 
 // معامل الاحتكاك: صفائحي 64/Re، مضطرب Swamee–Jain
 export function frictionFactor(Re, relRough) {
@@ -19,7 +19,7 @@ export function dischargeK(pipe) {
 
 // Q بـ م³/ث → الفقد Darcy–Weisbach
 export function pipeLoss(Q, pipe, K, w) {
-  const D = pipe.d / 1000, A = Math.PI * D * D / 4, V = Q / A;
+  const D = innerD(pipe) / 1000, A = Math.PI * D * D / 4, V = Q / A;
   const Re = w.rho * V * D / w.mu;
   const f = frictionFactor(Re, MATERIALS[pipe.mat].e / 1000 / D);
   const hv = V * V / (2 * G);
@@ -27,8 +27,8 @@ export function pipeLoss(Q, pipe, K, w) {
   return { V, Re, f, hf, hm, h: hf + hm };
 }
 
-// أصغر قطر يحقق سرعة لا تتجاوز vmax عند تدفق q (م³/س)
-export function sizeDiameter(qM3h, vmax, list) {
+// أصغر مقاس يحقق سرعة لا تتجاوز vmax عند تدفق q (م³/س)، بالقطر الداخلي الحقيقي للمادة ودرجة الضغط
+export function sizeDiameter(qM3h, vmax, pipe = { mat: 'pvc' }) {
   const Q = qM3h / 3600;
-  return list.find(d => Q / (Math.PI * (d / 1000) ** 2 / 4) <= vmax) || list[list.length - 1];
+  return DIAMETERS.find(d => Q / (Math.PI * (innerD({ ...pipe, d }) / 1000) ** 2 / 4) <= vmax) || DIAMETERS[DIAMETERS.length - 1];
 }

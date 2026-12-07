@@ -30,7 +30,9 @@ for (const [type, T] of Object.entries(PUMP_TYPES)) {
         el('tr', {}, el('td', { text: t('H متر') }), ...p.curve.map(c => el('td', { class: 'n', text: n1(c[1]) })))));
     const card = el('article', { class: 'pump-card', id: p.id },
       el('header', {}, el('div', {}, el('h3', { text: p.model }), el('span', { class: 'muted small', text: t('{0} ك.واط · منافذ {1}{2} · حرارة حتى {3}°م{4}{5}', [p.kw, p.ports, p.stages ? ' · ' + p.stages + t(' مراحل') : '', p.tMax, p.maxLift ? t(' · سحب حتى ') + p.maxLift + t(' م') : '', p.maxBar ? t(' · جسم ') + p.maxBar + t(' بار') : '']) })), el('span', { class: 'spark' })),
-      el('div', { class: 'scroll-x' }, tbl));
+      el('div', { class: 'scroll-x' }, tbl),
+      // تنبيه: ضاغط الإغلاق المنشور يتجاوز حد ضغط الجسم المنشور
+      p.maxBar && p.curve[0][1] * 0.0979 > p.maxBar ? el('p', { class: 'small warn-note', text: t('تنبيه: ضاغط الإغلاق {0} م ≈ {1} بار يتجاوز حد الجسم {2} بار المذكور في نفس المصدر. لا تشغّلها والصمام مغلق، واستخدم مفتاح ضغط أو صمام أمان.', [n1(p.curve[0][1]), n1(p.curve[0][1] * 0.0979), p.maxBar]) }) : null);
     card.querySelector('.spark').innerHTML = sparkline(p, 120, 40);
     sec.append(card);
   }

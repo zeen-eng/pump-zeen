@@ -2,6 +2,8 @@ User-agent: *
 Allow: /$
 Allow: /index.html
 Allow: /catalog
-Disallow: /app
+Allow: /app
 Disallow: /admin
 Disallow: /reset
+
+Sitemap: https://zeenpumps.com/sitemap.xml

@@ -44,7 +44,8 @@ export function cleanDesign(o) {
       x: num(o.pump.x, [0.5, s.site - 0.5], 3), z: num(o.pump.z, LIMITS['pump.z'], 0.3) };
     const pipe = (p, k) => ({ L: num(p.L, LIMITS[k + '.L'], 5), d: pick(Number(p.d), DIAMETERS, 32),
       mat: pick(p.mat, Object.keys(MATERIALS), 'pvc'), elbows: Math.round(num(p.elbows, LIMITS[k + '.elbows'], 2)) });
-    s.suction = pipe(o.suction, 'suction'); s.discharge = pipe(o.discharge, 'discharge');
+    const withPn = (p, src) => { const m = MATERIALS[p.mat]; if (m.plastic) p.pn = pick(Number(src.pn), m.pns, m.pn); return p; };
+    s.suction = withPn(pipe(o.suction, 'suction'), o.suction); s.discharge = withPn(pipe(o.discharge, 'discharge'), o.discharge);
     s.discharge.valveK = num(o.discharge.valveK, LIMITS['discharge.valveK'], 0);
   }
   return s;

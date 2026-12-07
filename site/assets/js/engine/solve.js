@@ -3,11 +3,18 @@ import { G, water, atmPressure } from './water.js';
 import { pipeLoss, suctionK, dischargeK } from './hydraulics.js';
 import { curveOf } from './pumpcurve.js';
 import { demand, geometry } from './demand.js';
-import { MATERIALS, pvcDerate } from '../data/materials.js';
+import { MATERIALS, derateOf, pnOf } from '../data/materials.js';
 import { byId } from '../data/pumps.js';
 
-// معامل خدمة المحرك وكفاءته الكهربائية التقريبية
-const SERVICE_FACTOR = 1.15, MOTOR_EFF = 0.8;
+// معامل خدمة المحرك
+const SERVICE_FACTOR = 1.15;
+// كفاءة المحرك الكهربائي التقديرية حسب القدرة (محركات أحادية الطور صغيرة، IEC 60034-30-1 تقريباً)
+// المحركات الغاطسة 4" أقل كفاءة بنحو 5 نقاط
+export function motorEff(pump) {
+  const kw = pump.kw;
+  const e = kw <= 0.37 ? 0.62 : kw <= 0.55 ? 0.66 : kw <= 0.75 ? 0.69 : kw <= 1.1 ? 0.72 : kw <= 1.5 ? 0.75 : kw <= 2.2 ? 0.78 : 0.82;
+  return pump.type === 'sub' ? e - 0.05 : e;
+}
 
 export function solve(s, pumpId) {
   const pump = byId(pumpId || s.pump.id);
@@ -49,15 +56,19 @@ export function solve(s, pumpId) {
 
   // الطرق المائي (جوكوفسكي) وضغط الماسورة
   const mat = MATERIALS[s.discharge.mat];
-  const derate = s.discharge.mat === 'pvc' ? pvcDerate(s.env.waterTempC) : 1;
+  const derate = derateOf(s.discharge.mat, s.env.waterTempC);
   const surge = mat.a * L.d.V / G;
   const pMaxBar = w.rho * G * Math.max(C.H0, h + (q > 0 ? surge : 0)) / 1e5;
-  const pnBar = mat.pn * derate;
+  const pnBar = pnOf(s.discharge) * derate;
+  // ضغط جسم المضخة عند الإغلاق: ضاغط الإغلاق + ضغط الماء الداخل (سحب مغمور) — للسطحية فقط
+  const inletBar = sub ? 0 : Math.max(0, -g.lift) * w.rho * G / 1e5;
+  const casingBar = w.rho * G * C.H0 / 1e5 + inletBar;
 
   // الطاقة
   const D = demand(s);
   const runH = q > 0 ? D.daily / q : Infinity;
-  const kwhDay = shaftKw / MOTOR_EFF * Math.min(runH, 24);
+  const etaM = motorEff(pump);
+  const kwhDay = shaftKw / etaM * Math.min(runH, 24);
   const costYear = kwhDay * 365 * s.env.tariff;
 
   return {
@@ -69,7 +80,7 @@ export function solve(s, pumpId) {
     leak: dischargeShort && q > 0 && !suctionShort,
     cavitation: !sub && q > 0 && !suctionShort && npsha < npshr,
     flows: q > 0 && !suctionShort && !dischargeShort,
-    surge, pMaxBar, pnBar, derate,
+    surge, pMaxBar, pnBar, derate, casingBar, inletBar, etaM,
     D, runH, kwhDay, costYear,
     serviceKw: shaftKw * SERVICE_FACTOR,
     fillMin: s.roof ? s.roof.vol / Math.max(q, 1e-6) * 60 : 0,

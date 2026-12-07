@@ -27,11 +27,11 @@ const code = `// مولَّد بواسطة tools/build-edge.mjs — لا تعد�
 const ORIGIN = 'https://raw.githubusercontent.com/${REPO}/${COMMIT}/site';
 const RULES = ${JSON.stringify(rules)};
 const VERSION = '${COMMIT.slice(0, 12)}';
-const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', svg: 'image/svg+xml', txt: 'text/plain; charset=utf-8', json: 'application/json', png: 'image/png', ico: 'image/x-icon' };
+const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', svg: 'image/svg+xml', txt: 'text/plain; charset=utf-8', json: 'application/json', xml: 'application/xml; charset=utf-8', png: 'image/png', ico: 'image/x-icon' };
 const CANONICAL = 'zeenpumps.com';
 const esc = s => s.replace(/[.+?^$(){}|[\\]\\\\]/g, '\\\\$&');
 const match = (pat, p) => new RegExp('^' + esc(pat).replace(/\\*/g, '.*') + '$').test(p);
-const SAFE = /^\\/(?:[A-Za-z0-9_-]+\\/)*[A-Za-z0-9_-]+\\.(html|css|js|svg|txt|json|png|ico)$/;
+const SAFE = /^\\/(?:[A-Za-z0-9_-]+\\/)*[A-Za-z0-9_-]+\\.(html|css|js|svg|txt|json|xml|png|ico)$/;
 
 function secure(path, h) { for (const r of RULES) if (match(r.pattern, path)) for (const [k, v] of Object.entries(r.headers)) h.set(k, v); return h; }
 
@@ -54,9 +54,10 @@ export default {
     return new Response(req.method === 'HEAD' ? null : res.body, { headers: h });
   },
 };
-function notFound(path) {
-  const h = secure(path, new Headers({ 'Content-Type': 'text/html; charset=utf-8' }));
-  return new Response('<!doctype html><html lang="en"><meta charset="utf-8"><title>404</title><p>Page not found — <a href="/">Home</a></p></html>', { status: 404, headers: h });
+async function notFound(path) {
+  const h = secure('/404.html', new Headers({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }));
+  const res = await fetch(ORIGIN + '/404.html', { cf: { cacheTtl: 31536000, cacheEverything: true } });
+  return new Response(res.ok ? res.body : 'Page not found', { status: 404, headers: h });
 }
 `;
 mkdirSync(join(ROOT, 'deploy'), { recursive: true });

@@ -38,6 +38,7 @@ $('#langSlot').append(langButton());
 const msg = (text, k = '') => { const m = $('#msg'); m.textContent = text; m.className = 'msg ' + k; };
 const q = new URLSearchParams(location.search).get('m');
 if (q) msg(q.slice(0, 160), 'ok');
+if (new URLSearchParams(location.search).get('next') === 'save') msg(t('سجّل دخولك أو أنشئ حساباً مجانياً لحفظ تصاميمك. تصميمك الحالي محفوظ وسيعود بعد الدخول.'), 'ok');
 
 // ── شاشة «تحقق من بريدك» ──
 const MAIL = { 'gmail.com': ['Gmail', 'https://mail.google.com/mail/u/0/#search/ZeenPumps'], 'googlemail.com': ['Gmail', 'https://mail.google.com/'],

@@ -5,7 +5,7 @@ import { openDialog, toast, ICON } from './common.js';
 import { runChecks, verdict } from '../engine/checks.js';
 import { curveChart } from './chart.js';
 import { BUILDINGS } from '../data/buildings.js';
-import { MATERIALS } from '../data/materials.js';
+import { MATERIALS, sizeName, innerD } from '../data/materials.js';
 import { PUMP_TYPES, SOURCES } from '../data/pumps.js';
 import { t } from '../i18n/index.js';
 
@@ -22,7 +22,7 @@ export function reportText(s, R) {
   const list = runChecks(R, s);
   return [t('pump.zeen — مذكرة حسابية'), t('المبنى: {0}، {1} أدوار، الطلب {2} م³/يوم', [BUILDINGS[s.building.type].name, s.building.floors, n1(R.D.daily)]),
     t('المضخة: {0} ({1}، {2} ك.واط) — {3}', [R.pump.model, PUMP_TYPES[R.pump.type].name, R.pump.kw, SOURCES[R.pump.src].title]),
-    t('السحب: L={0} م، Ø{1} مم، {2} | الدفع: L={3} م، Ø{4} مم، {5}', [s.suction.L, s.suction.d, MATERIALS[s.suction.mat].name, s.discharge.L, s.discharge.d, MATERIALS[s.discharge.mat].name]),
+    t('السحب: L={0} م، {1} {2} (داخلي {3} مم) | الدفع: L={4} م، {5} {6} (داخلي {7} مم)', [s.suction.L, MATERIALS[s.suction.mat].name, sizeName(s.suction), innerD(s.suction), s.discharge.L, MATERIALS[s.discharge.mat].name, sizeName(s.discharge), innerD(s.discharge)]),
     t('نقطة التشغيل: Q={0} م³/س، H={1} م، Hs={2} م', [n2(R.q), n1(R.h), n2(R.g.Hs)]), '',
     ...list.map(c => `[${LEVEL[c.level]}] ${c.title}: ${c.detail}`)].join('\n');
 }
@@ -50,7 +50,7 @@ export function openAnalysis(s, R, { onFix, canPrint }) {
       [t('التدفق Q'), n2(R.q), t('م³/س')], [t('الضاغط الكلي H'), n1(R.h), t('م')], [t('الرفع الساكن Hs'), n2(R.g.Hs), t('م')], [t('الكفاءة ≈'), n0(R.eta * 100) + '%', t('تقديري')],
       [t('قدرة العمود ≈'), n2(R.shaftKw), t('ك.واط')], [t('هامش NPSH'), R.sub ? '—' : n2(R.margin), R.sub ? t('غاطسة') : t('م')],
       [t('ملء الخزان العلوي'), R.flows ? n0(R.fillMin) : '—', t('دقيقة')], [t('تشغيل يومي'), Number.isFinite(R.runH) ? n1(R.runH) : '—', t('ساعة')],
-      [t('كهرباء سنوياً ≈'), Number.isFinite(R.runH) ? n0(R.costYear) : '—', t('ريال')], [t('أقصى ضغط'), n1(R.pMaxBar), t('بار')],
+      [t('كهرباء سنوياً ≈'), Number.isFinite(R.runH) ? n0(R.costYear) : '—', t('ريال · محرك {0}٪', [n0(R.etaM * 100)])], [t('أقصى ضغط'), n1(R.pMaxBar), t('بار')],
     ])),
     sec(2, t('منحنى المضخة والنظام'), t('تقاطعهما = نقطة التشغيل'), chart),
     sec(3, t('الفحوصات'), t('{0} بنداً', [list.length]), el('div', { class: 'scroll-x' }, el('table', { class: 'table checks' }, el('tbody', {}, ...rows)))),

@@ -30,3 +30,13 @@
 .panel > h2 { font-size: var(--fs-3); padding: 12px 16px; border-bottom: 1px solid var(--rule); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .panel > .body { padding: 6px 8px 10px; }
 @media (max-width: 700px) { .src { grid-template-columns: 1fr; } }
+
+.warn-note { margin: 10px 0 0; padding: 8px 10px; border-inline-start: 3px solid var(--fault, #c0392b); background: var(--sheet-2); }
+
+/* صفحة 404 */
+.notfound { max-width: 760px; margin: 0 auto; padding: 12vh 24px; }
+.notfound .code { font-size: 72px; font-weight: 700; margin: 0 0 8px; color: var(--water, #1d6fb8); letter-spacing: .04em; }
+.nf-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; border-top: 1px solid var(--rule); padding-top: 24px; }
+.nf-cols h1 { font-size: 22px; margin: 0 0 8px; }
+.nf-cols .btn { margin: 6px 6px 0 0; }
+@media (max-width: 640px) { .nf-cols { grid-template-columns: 1fr; } }

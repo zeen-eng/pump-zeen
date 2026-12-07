@@ -2,7 +2,7 @@
 import { solve } from './solve.js';
 import { demand, geometry } from './demand.js';
 import { sizeDiameter } from './hydraulics.js';
-import { DIAMETERS, VELOCITY } from '../data/materials.js';
+import { DIAMETERS, VELOCITY, innerD } from '../data/materials.js';
 import { ofType, byId } from '../data/pumps.js';
 import { curveOf } from './pumpcurve.js';
 
@@ -25,7 +25,7 @@ export function throttleK(s) {
   const target = Math.min(C.qMax * 0.95, Math.max(R.D.qReq, C.qBep * 1.15));
   const excess = C.H(target) - R.Hsys(target);
   if (excess <= 0) return 0;
-  const A = Math.PI * (c.discharge.d / 1000) ** 2 / 4, V = target / 3600 / A;
+  const A = Math.PI * (innerD(c.discharge) / 1000) ** 2 / 4, V = target / 3600 / A;
   const K = Math.ceil(excess * 2 * 9.81 / (V * V) * 2) / 2;
   return K > MAX_THROTTLE_K ? 0 : K;   // خنق أكبر من هذا إهدار للطاقة: الأفضل مضخة أصغر
 }
@@ -50,8 +50,8 @@ export function defaultPipes(s, pumpId) {
   const D = demand(s), C = curveOf(byId(pumpId));
   const qd = Math.max(D.qReq, C.qBep);
   return {
-    suction:   { L: 0, d: sizeDiameter(qd, VELOCITY.suction.design, DIAMETERS), mat: 'pvc', elbows: 2 },
-    discharge: { L: 0, d: sizeDiameter(qd, VELOCITY.discharge.design, DIAMETERS), mat: 'pvc', elbows: 4 },
+    suction:   { L: 0, d: sizeDiameter(qd, VELOCITY.suction.design), mat: 'pvc', pn: 10, elbows: 2 },
+    discharge: { L: 0, d: sizeDiameter(qd, VELOCITY.discharge.design), mat: 'pvc', pn: 10, elbows: 4 },
   };
 }
 
@@ -77,6 +77,7 @@ export function score(R) {
   if (R.q < R.D.qReq) sc -= 1000 * (1 - R.q / R.D.qReq);
   sc -= 300 * (R.r < 0.7 ? 0.7 - R.r : R.r > 1.2 ? R.r - 1.2 : 0);
   if (R.pMaxBar > R.pnBar) sc -= 100;
+  if (R.pump.maxBar && R.casingBar > R.pump.maxBar) sc -= 400;   // ضغط الإغلاق يتجاوز حد جسم المضخة
   sc -= 0.5 * (R.s?.discharge?.valveK || 0);
   sc -= 20 * R.pump.kw;
   return sc;
@@ -91,9 +92,9 @@ export function recommendPump(s, type) {
   return best;
 }
 
-export function recommendDiameters(q) {
+export function recommendDiameters(q, s) {
   return {
-    suction: sizeDiameter(q, VELOCITY.suction.design, DIAMETERS),
-    discharge: sizeDiameter(q, VELOCITY.discharge.design, DIAMETERS),
+    suction: sizeDiameter(q, VELOCITY.suction.design, s?.suction),
+    discharge: sizeDiameter(q, VELOCITY.discharge.design, s?.discharge),
   };
 }

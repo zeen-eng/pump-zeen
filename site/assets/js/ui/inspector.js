@@ -6,7 +6,7 @@ import { el } from '../core/dom.js';
 import { n0, n1, n2 } from '../core/format.js';
 import { LIMITS } from '../core/sanitize.js';
 import { BUILDINGS } from '../data/buildings.js';
-import { MATERIALS, DIAMETERS } from '../data/materials.js';
+import { MATERIALS, DIAMETERS, innerD, sizeName, pnOf } from '../data/materials.js';
 import { PUMP_TYPES, byId, SOURCES } from '../data/pumps.js';
 import { demand } from '../engine/demand.js';
 import { t } from '../i18n/index.js';
@@ -23,10 +23,10 @@ function rangeField(s, label, key, unit, onChange, maxOverride) {
     el('div', { class: 'range-row' }, range, el('div', { class: 'unit-box' }, box, el('span', { text: unit }))));
 }
 function selectField(s, label, key, options, onChange) {
-  const v = String(get(s, key));
+  const v = String(key.endsWith('.pn') ? pnOf(get(s, key.slice(0, -3))) : get(s, key));
   const sel = el('select', { class: 'input', id: 's-' + key },
     ...options.map(([val, name]) => el('option', { value: val, selected: String(val) === v, text: name })));
-  sel.addEventListener('change', () => onChange(key, key.endsWith('.d') ? Number(sel.value) : sel.value));
+  sel.addEventListener('change', () => onChange(key, (key.endsWith('.d') || key.endsWith('.pn')) ? Number(sel.value) : sel.value));
   return el('div', { class: 'field' }, el('label', { for: 's-' + key, text: label }), sel);
 }
 const head = (kicker, title, sub) => el('div', { class: 'insp-head' }, el('div', { class: 'kicker', text: kicker }), el('h2', { text: title }), sub ? el('p', { text: sub }) : null);
@@ -80,8 +80,10 @@ export function renderInspector(root, s, ui, R, { onChange, onAction }) {
   } else if ((sel === 'suction' || sel === 'discharge') && s[sel]) {
     const k = sel;
     body.append(rangeField(s, t('الطول'), k + '.L', t('م'), onChange),
-      selectField(s, t('القطر الداخلي'), k + '.d', DIAMETERS.map(d => [d, d + t(' مم')]), onChange),
-      selectField(s, t('المادة'), k + '.mat', Object.entries(MATERIALS).map(([m, o]) => [m, t('{0} — خشونة {1} مم، {2} بار', [o.name, o.e, o.pn])]), onChange),
+      selectField(s, t('المادة'), k + '.mat', Object.entries(MATERIALS).map(([m, o]) => [m, o.plastic ? t('{0} — خشونة {1} مم', [o.name, o.e]) : t('{0} — خشونة {1} مم، {2} بار', [o.name, o.e, o.pn])]), onChange),
+      MATERIALS[s[k].mat].plastic ? selectField(s, t('درجة الضغط'), k + '.pn', MATERIALS[s[k].mat].pns.map(n => [n, 'PN' + n + t(' — {0} بار', [n])]), onChange) : null,
+      selectField(s, t('المقاس'), k + '.d', DIAMETERS.map(d => { const p = { ...s[k], d }; return [d, t('{0} — داخلي {1} مم', [sizeName(p), innerD(p)])]; }), onChange),
+      note(MATERIALS[s[k].mat].plastic ? t('المقاس الاسمي للبلاستيك هو القطر الخارجي؛ الحساب يستخدم القطر الداخلي حسب درجة الضغط (PVC: ISO 1452، PPR: DIN 8077).') : t('مقاس الحديد بالبوصة؛ الحساب يستخدم القطر الداخلي لأنابيب متوسطة السماكة (EN 10255).')),
       rangeField(s, t('عدد الأكواع 90°'), k + '.elbows', t('كوع'), onChange),
       k === 'discharge' ? rangeField(s, t('صمام الخنق (معامل K إضافي)'), 'discharge.valveK', 'K', onChange) : null,
       note(k === 'suction' ? t('يُحسب تلقائياً: صمام قدم بمصفاة (K=2.5) ومدخل (K=0.5). ذاتية التحضين بلا صمام قدم.') : t('يُحسب تلقائياً: صمام عدم رجوع (K=2.0) وبوابة (K=0.2) ومخرج (K=1.0).')));

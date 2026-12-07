@@ -5,7 +5,7 @@ import { $, el, reduceMotion } from '../core/dom.js';
 import { n1, n2, n0, date } from '../core/format.js';
 import { getState, getUI, subscribe, update, setUI, replace, fresh, isComplete } from '../core/store.js';
 import { LIMITS } from '../core/sanitize.js';
-import { auth, watchIdle, requireUser } from '../auth/index.js';
+import { auth, watchIdle } from '../auth/index.js';
 import { solve } from '../engine/solve.js';
 import { demand } from '../engine/demand.js';
 import { runChecks, verdict } from '../engine/checks.js';
@@ -75,8 +75,8 @@ function onChange(key, value) {
     o[parts.at(-1)] = typeof value === 'number' ? Math.min(b, Math.max(a, value)) : value;
     if (key === 'site' && s.pump) s.pump.x = Math.min(s.pump.x, s.site - 0.5);
     if (key.endsWith('.L') || key === 'discharge.valveK') s.autoLength = false;
-    else if (GEOMETRY_KEYS.test(key) || /\.(d|mat|elbows)$|^env\./.test(key)) autoLengths(s);
-  }, 'value');
+    else if (GEOMETRY_KEYS.test(key) || /\.(d|mat|pn|elbows)$|^env\./.test(key)) autoLengths(s);
+  }, /\.(mat|pn)$/.test(key) ? 'edit' : 'value');   // تغيير المادة أو درجة الضغط يغيّر قائمة المقاسات
 }
 
 // ── الرسم ──
@@ -148,29 +148,46 @@ if (reduceMotion()) document.documentElement.classList.add('reduce');
 
 // ── الأزرار العلوية ──
 $('#analyze').addEventListener('click', () => {
-  const open = () => openAnalysis(getState(), R, { canPrint: auth.name !== 'claude', onFix: f => { update(s => f.apply(s), 'structure'); closeDialog(); toast(t('طُبّق الإصلاح')); open(); } });
+  const open = () => openAnalysis(getState(), R, { canPrint: auth.canPrint !== false, onFix: f => { update(s => f.apply(s), 'structure'); closeDialog(); toast(t('طُبّق الإصلاح')); open(); } });
   if (R) open();
 });
 $('#envBtn').addEventListener('click', () => select('env'));
-$('#savedBtn').addEventListener('click', () => openSaved(getState, { currentId, onOpen: (d, id) => { currentId = id; replace(d); }, onSaved: id => { currentId = id; paintTitle(getState()); } }));
+$('#savedBtn').addEventListener('click', () => guest ? askToSignIn() : openSaved(getState, { currentId, onOpen: (d, id) => { currentId = id; replace(d); }, onSaved: id => { currentId = id; paintTitle(getState()); } }));
 confirmButton($('#newBtn'), t('تأكيد المسح؟'), () => { currentId = null; replace(fresh()); });
 $('#projName').addEventListener('input', e => { update(s => { s.name = e.target.value.slice(0, 60); }, 'value'); });
 $('#outBtn').addEventListener('click', () => signOut(t('تم تسجيل الخروج.')));
 
 async function signOut(msg) {
   await auth.signOut();
-  if (auth.name === 'claude') { replace(fresh()); $('#app').classList.add('hidden'); $('#gate').classList.remove('hidden'); $('#gateMsg').textContent = msg; }
-  else location.replace('index.html?m=' + encodeURIComponent(msg));
+  if (auth.afterSignOut) return auth.afterSignOut(msg);
+  location.replace('index.html?m=' + encodeURIComponent(msg));
 }
 
 // ── اللغة: نحفظ التصميم مؤقتاً قبل إعادة التحميل ──
 const DRAFT = 'pz.draft';
 $('#langSlot').append(langButton(() => {
   sessionStorage.setItem(DRAFT, JSON.stringify({ s: getState(), id: currentId, sel: getUI().selected }));
-  if (auth.name === 'claude') sessionStorage.setItem('pz.autologin', '1');
+  auth.beforeReload?.();
 }));
+// تصميم الزائر: يُحفظ في هذا المتصفح فقط حتى يسجّل الدخول (قد يفتح رابط التفعيل في تبويب جديد)
+const GUEST = 'pz.guestDraft';
+let guest = false;
+function keepGuestDraft() {
+  try { localStorage.setItem(GUEST, JSON.stringify({ s: getState(), at: Date.now() })); } catch {}
+}
+function askToSignIn() {
+  keepGuestDraft();
+  location.href = 'index.html?next=save';
+}
+$('#signInBtn').addEventListener('click', askToSignIn);
+
 function restoreDraft() {
   let d = null; try { d = JSON.parse(sessionStorage.getItem(DRAFT) || 'null'); sessionStorage.removeItem(DRAFT); } catch {}
+  if (!d) try {   // تصميم بدأه قبل الدخول (صالح 7 أيام)
+    const g = JSON.parse(localStorage.getItem(GUEST) || 'null');
+    if (g && Date.now() - g.at < 7 * 864e5) d = { s: g.s };
+    if (!guest) localStorage.removeItem(GUEST);
+  } catch {}
   if (!d) return false;
   currentId = typeof d.id === 'string' ? d.id : null;
   replace(cleanDesign(d.s));
@@ -181,20 +198,21 @@ function restoreDraft() {
 // ── الدخول ──
 async function start(user) {
   $('#uname').textContent = user.name;
-  $('#gate')?.classList.add('hidden'); $('#app').classList.remove('hidden');
+  $('#app').classList.remove('hidden');
   const admin = await auth.isAdmin(); $('#adminLink')?.classList.toggle('hidden', !admin);
   watchIdle(() => signOut(t('أُغلقت الجلسة تلقائياً بعد فترة دون نشاط.')));
   if (!restoreDraft()) replace(fresh());
 }
-if (auth.name === 'claude') {
-  $('#gate').classList.remove('hidden');
-  const go = async () => {
-    const b = $('#gateBtn'); b.disabled = true; $('#gateMsg').textContent = t('جارٍ التحقق من هويتك…');
-    try { start(await auth.signIn()); } catch (e) { $('#gateMsg').textContent = e.message; } finally { b.disabled = false; }
-  };
-  $('#gateBtn').addEventListener('click', go);
-  let auto = false; try { auto = sessionStorage.getItem('pz.autologin') === '1'; sessionStorage.removeItem('pz.autologin'); } catch {}
-  if (auto) go();
-} else {
-  requireUser().then(u => u && start(u));
+auth.init().then(u => u ? start(u) : startGuest()).catch(() => startGuest());
+
+// زائر بلا حساب: كل شيء متاح ما عدا الحفظ
+function startGuest() {
+  guest = true;
+  $('#userChip').classList.add('hidden'); $('#outBtn').classList.add('hidden');
+  $('#signInBtn').classList.remove('hidden');
+  $('#app').classList.remove('hidden');
+  if (!restoreDraft()) replace(fresh());
+  // يحفظ عمل الزائر محلياً أولاً بأول حتى لا يضيع لو أغلق الصفحة
+  let tm; subscribe(() => { clearTimeout(tm); tm = setTimeout(keepGuestDraft, 800); });
+  toast(t('أنت تجرّب المصمم بدون حساب. سجّل متى شئت لحفظ تصاميمك.'));
 }

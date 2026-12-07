@@ -19,16 +19,6 @@
 </head>
 <body>
 
-<!-- بوابة الدخول (معاينة Claude فقط؛ على نطاقك تُستخدم صفحة index.html) -->
-<section id="gate" class="auth hidden">
-  <div class="auth-card">
-    <a class="brand" href="#" aria-label="pump.zeen"><span data-logo></span>pump.zeen</a>
-    <h1 data-i18n>ادخل إلى المصمم</h1>
-    <p class="muted" data-i18n>الدخول بحسابك في Claude. تصاميمك في مساحة خاصة لا يقرؤها غيرك.</p>
-    <button class="btn primary wide" id="gateBtn" data-i18n>تسجيل الدخول</button>
-    <p id="gateMsg" class="small muted" role="status"></p>
-  </div>
-</section>
 
 <div id="app" class="hidden">
   <header class="topbar">
@@ -40,8 +30,9 @@
     <a class="btn quiet" href="catalog.html" data-icon="book"><span class="lbl" data-i18n>الكتالوج</span></a>
     <a class="btn quiet hidden" id="adminLink" href="admin.html" data-icon="shield"><span class="lbl" data-i18n>الإدارة</span></a>
     <span id="langSlot"></span>
-    <div class="user-chip"><span data-i18n>المهندس</span><b id="uname"></b></div>
+    <div class="user-chip" id="userChip"><span data-i18n>المهندس</span><b id="uname"></b></div>
     <button class="btn quiet" id="outBtn" data-icon="out"><span class="lbl" data-i18n>خروج</span></button>
+    <button class="btn hidden" id="signInBtn" type="button" data-i18n>سجّل لحفظ التصميم</button>
   </header>
 
   <main class="workspace">
