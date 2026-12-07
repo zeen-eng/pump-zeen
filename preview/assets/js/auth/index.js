@@ -11,7 +11,7 @@ function gate() {
   return new Promise(resolve => {
     const box = document.createElement('section');
     box.className = 'auth gate';
-    box.innerHTML = '<div class="auth-card"><a class="brand" href="#" aria-label="pump.zeen"><span data-logo></span>pump.zeen</a>'
+    box.innerHTML = '<div class="auth-card"><a class="brand" href="#" aria-label="ZeenPumps"><span data-logo></span>ZeenPumps</a>'
       + '<h1></h1><p class="muted"></p><button class="btn primary wide"></button><p class="small muted" role="status"></p></div>';
     const [h, p, b, m] = [box.querySelector('h1'), box.querySelector('p.muted'), box.querySelector('button'), box.querySelector('[role=status]')];
     h.textContent = t('ادخل إلى المصمم');

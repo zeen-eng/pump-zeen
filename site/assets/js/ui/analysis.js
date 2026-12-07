@@ -20,7 +20,7 @@ function kpis(items) {
 
 export function reportText(s, R) {
   const list = runChecks(R, s);
-  return [t('pump.zeen — مذكرة حسابية'), t('المبنى: {0}، {1} أدوار، الطلب {2} م³/يوم', [BUILDINGS[s.building.type].name, s.building.floors, n1(R.D.daily)]),
+  return [t('ZeenPumps — مذكرة حسابية'), t('المبنى: {0}، {1} أدوار، الطلب {2} م³/يوم', [BUILDINGS[s.building.type].name, s.building.floors, n1(R.D.daily)]),
     t('المضخة: {0} ({1}، {2} ك.واط) — {3}', [R.pump.model, PUMP_TYPES[R.pump.type].name, R.pump.kw, SOURCES[R.pump.src].title]),
     t('السحب: L={0} م، {1} {2} (داخلي {3} مم) | الدفع: L={4} م، {5} {6} (داخلي {7} مم)', [s.suction.L, MATERIALS[s.suction.mat].name, sizeName(s.suction), innerD(s.suction), s.discharge.L, MATERIALS[s.discharge.mat].name, sizeName(s.discharge), innerD(s.discharge)]),
     t('نقطة التشغيل: Q={0} م³/س، H={1} م، Hs={2} م', [n2(R.q), n1(R.h), n2(R.g.Hs)]), '',

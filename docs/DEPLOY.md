@@ -1,4 +1,4 @@
-# نشر pump.zeen على zeenpumps.com
+# نشر ZeenPumps على zeenpumps.com
 
 الكود في GitHub: `zeen-eng/pump-zeen`، والموقع يُنشر على Cloudflare Workers، والدخول والحفظ في Supabase.
 

@@ -2,7 +2,7 @@
 // إعدادات الموقع — الملف الوحيد الذي تحتاج تعديله عند النشر
 // ═══════════════════════════════════════════════════════════════
 export const CONFIG = {
-  siteName: 'pump.zeen',
+  siteName: 'ZeenPumps',
 
 
   // من لوحة Supabase: Project Settings → API

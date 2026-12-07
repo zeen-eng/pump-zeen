@@ -78,3 +78,7 @@
   .frame-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .frame-scroll svg { min-width: 820px; }
 }
+
+.consent { margin: 10px 0 0; text-align: center; }
+.foot-links { margin-top: 10px; }
+.foot-links a { color: inherit; }

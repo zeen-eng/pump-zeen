@@ -40,3 +40,12 @@
 .nf-cols h1 { font-size: 22px; margin: 0 0 8px; }
 .nf-cols .btn { margin: 6px 6px 0 0; }
 @media (max-width: 640px) { .nf-cols { grid-template-columns: 1fr; } }
+
+/* صفحات نصية */
+.prose { max-width: 760px; margin: 0 auto; padding: 32px 24px 48px; line-height: 1.8; }
+.prose h1 { font-size: 28px; margin: 0 0 12px; }
+.prose h2 { font-size: 18px; margin: 28px 0 8px; padding-top: 16px; border-top: 1px solid var(--rule); }
+.prose p { margin: 0 0 12px; color: var(--ink-2); }
+.contact-line { font-size: 18px; font-weight: 600; }
+.site-foot { text-align: center; padding: 20px 16px 28px; font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule); }
+.site-foot a { color: inherit; }

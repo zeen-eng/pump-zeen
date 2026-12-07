@@ -3,6 +3,8 @@ Allow: /$
 Allow: /index.html
 Allow: /catalog
 Allow: /app
+Allow: /about
+Allow: /privacy
 Disallow: /admin
 Disallow: /reset
 
