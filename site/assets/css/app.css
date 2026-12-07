@@ -23,11 +23,11 @@
 #scene { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 560; user-select: none; touch-action: manipulation; }
 
 .titleblock {
-  display: grid; grid-template-columns: 2fr 1.2fr 1.4fr 1fr 1fr; border-top: 1.5px solid var(--ink);
-  font-size: 12px;
+  /* الخانات تلتف لصف جديد بدل أن تُقص، والخطوط الفاصلة من الفراغ بينها */
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); overflow: hidden;
+  border-top: 1.5px solid var(--ink); font-size: 12px;
 }
-.titleblock > div { padding: 6px 10px; border-inline-start: 1px solid var(--rule); }
-.titleblock > div:first-child { border-inline-start: 0; }
+.titleblock > div { padding: 6px 10px; min-width: 0; outline: 1px solid var(--rule); outline-offset: -.5px; }
 .titleblock small { display: block; color: var(--ink-3); font-size: 11px; }
 .titleblock b { font-weight: 600; font-size: 13px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -71,7 +71,13 @@
   .topbar .project input { flex: 1; width: auto; }
   .user-chip span, .user-chip { display: none; }
   .titleblock { grid-template-columns: 1fr 1fr; }
-  .titleblock > div:nth-child(n+3) { border-top: 1px solid var(--rule); }
-  .titleblock > div:nth-child(3) { border-inline-start: 0; }
   .topbar .btn .lbl { display: none; }
+}
+
+/* الرسمة على الجوال: عرض أدنى يبقي الكتابة مقروءة، مع سحب أفقي */
+.scroll-hint { display: none; }
+@media (max-width: 760px) {
+  .scene-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  .scene-scroll #scene { min-width: 820px; }
+  .scroll-hint { display: block; margin: 0; padding: 4px 10px; font-size: 11px; color: var(--ink-3); text-align: center; border-top: 1px solid var(--rule-soft); }
 }

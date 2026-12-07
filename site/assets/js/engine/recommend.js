@@ -79,6 +79,8 @@ export function score(R) {
   if (R.pMaxBar > R.pnBar) sc -= 100;
   if (R.pump.maxBar && R.casingBar > R.pump.maxBar) sc -= 400;   // ضغط الإغلاق يتجاوز حد جسم المضخة
   sc -= 0.5 * (R.s?.discharge?.valveK || 0);
+  if (R.load > 1) sc -= R.load > 1.6 ? 600 : 100 * (R.load - 1) + 20;            // فوق قدرة المحرك الاسمية
+  if (R.q > 2 * R.D.qReq) sc -= 40 * Math.min(5, R.q / R.D.qReq - 2);   // أكبر من اللازم
   sc -= 20 * R.pump.kw;
   return sc;
 }

@@ -7,4 +7,9 @@ export const n1 = v => safe(F1, v);
 export const n2 = v => safe(F2, v);
 export const pct = v => safe(F0, v * 100) + '%';
 import { isEn } from '../i18n/index.js';
-export const date = t => new Date(t).toLocaleDateString(isEn ? 'en-GB' : 'ar-SA-u-nu-latn', { year: 'numeric', month: 'short', day: 'numeric' });
+// التاريخ ميلادي بأرقام لاتينية؛ في العربية تُضاف علامة RLM حتى لا يقلب اتجاه النص ترتيب اليوم والسنة
+export const date = t => {
+  if (isEn) return new Date(t).toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' });
+  const p = Object.fromEntries(new Intl.DateTimeFormat('ar-u-ca-gregory-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' }).formatToParts(new Date(t)).map(x => [x.type, x.value]));
+  return '\u200F' + p.day + ' ' + p.month + ' ' + p.year;
+};

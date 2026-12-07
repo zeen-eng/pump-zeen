@@ -16,7 +16,7 @@ const get = (s, k) => k.split('.').reduce((o, p) => o && o[p], s);
 function rangeField(s, label, key, unit, onChange, maxOverride) {
   const [a, b, st] = LIMITS[key], max = maxOverride ?? b, v = get(s, key);
   const range = el('input', { type: 'range', min: a, max, step: st, value: v, id: 'r-' + key, 'aria-label': label });
-  const box = el('input', { class: 'input', type: 'number', inputmode: 'decimal', min: a, max, step: st, value: v, 'aria-label': label + ' (' + unit + ')' });
+  const box = el('input', { class: 'input', type: 'number', inputmode: 'decimal', lang: 'en', dir: 'ltr', min: a, max, step: st, value: v, 'aria-label': label + ' (' + unit + ')' });
   range.addEventListener('input', () => { box.value = range.value; onChange(key, Number(range.value)); });
   box.addEventListener('change', () => { const n = Math.min(max, Math.max(a, Number(box.value) || a)); box.value = n; range.value = n; onChange(key, n); });
   return el('div', { class: 'field' }, el('label', { for: 'r-' + key, text: label }),

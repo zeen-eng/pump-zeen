@@ -14,7 +14,7 @@ import { t } from '../i18n/index.js';
 
 const W = 1000, H = 560, GY = 360;           // خط الأرض
 const TANK = { x0: 70, x1: 230, y0: GY, y1: 530 };
-const BW = { house: 210, school: 270, factory: 280 };
+const BW = { house: 210, school: 270, factory: 280, apartment: 230, mosque: 250, hotel: 260, rest: 250 };
 export const PRIME = { suction: 0.8, discharge: 1.3 };   // ثوانٍ: زمن امتلاء المواسير عند التشغيل
 export const PRIME_TOTAL = PRIME.suction + PRIME.discharge;
 
@@ -73,7 +73,7 @@ export function setLevels(svg, { fill, ground }) {
 function building(s, sel, appear) {
   const B = s.building, w = BW[B.type], x0 = W - 90 - w, x1 = x0 + w;
   const fpx = Math.min(48, 240 / B.floors), h = B.floors * fpx, top = GY - h;
-  const bays = B.type === 'house' ? 3 : B.type === 'school' ? 5 : 4;
+  const bays = { house: 3, school: 5, factory: 4, apartment: 4, mosque: 3, hotel: 5, rest: 3 }[B.type] || 4;
   let o = `<g class="hot${sel === 'building' ? ' is-sel' : ''}${appear}" data-act="building" tabindex="0" role="button" aria-label="${t('المبنى')}">`;
   o += `<rect x="${x0}" y="${top}" width="${w}" height="${h}" class="s-fill"/>`;
   for (let f = 0; f < B.floors; f++) {
@@ -86,6 +86,13 @@ function building(s, sel, appear) {
     }
   }
   if (B.type === 'factory') { for (let i = 0; i < 4; i++) o += `<path d="M${x0 + i * w / 4} ${top}l${w / 4} -22v22" class="s-thin"/>`; o += `<rect x="${x1 - 34}" y="${top - 70}" width="16" height="70" class="s-fill"/>`; }
+  if (B.type === 'mosque') {   // قبة ومئذنة
+    const cx = x0 + 44;   // قبة منخفضة حتى لا تغطي اسم الخزان العلوي
+    o += `<path d="M${cx - 34} ${top - 10}a34 18 0 0 1 68 0z" class="s-fill"/><line x1="${cx}" x2="${cx}" y1="${top - 28}" y2="${top - 38}" class="s-thin"/>`;
+    o += `<rect x="${x1 - 30}" y="${top - 96}" width="18" height="${96}" class="s-fill"/><path d="M${x1 - 33} ${top - 96}h24l-12 -22z" class="s-fill"/><rect x="${x1 - 34}" y="${top - 60}" width="26" height="5" class="s-slab"/>`;
+  }
+  if (B.type === 'rest') o += `<path d="M${x0 - 60} ${GY}v-34h${60}" class="s-thin"/><path d="M${x1} ${GY - 34}h40v34" class="s-thin"/>`;   // سور
+  if (B.type === 'hotel') o += `<rect x="${x0 + w / 2 - 34}" y="${top - 28}" width="68" height="16" class="s-fill"/>`;   // لافتة
   if (B.type === 'school') o += `<line x1="${x0 + 18}" x2="${x0 + 18}" y1="${top}" y2="${top - 46}" class="s-thin"/><path d="M${x0 + 18} ${top - 46}h22v12h-22" class="s-fill flag"/>`;
   o += `<rect x="${x0 - 3}" y="${top - 10}" width="${w + 6}" height="10" class="s-fill"/></g>`;
   for (let f = 1; f <= B.floors; f++) if (B.floors <= 8 || f % 2 === 0 || f === B.floors) o += level(x1 + 14, GY - f * fpx, '+' + n2(f * B.floorH));
@@ -247,7 +254,7 @@ export function renderScene(s, ui, R) {
     o += sub ? txt(132, py + 10, esc(R.pump.model), 'big', 'start') : txt(px, GY + 22, esc(R.pump.model), 'big');
 
     // مقياس الضغط
-    const bar = R.h * R.w.rho * 9.81 / 1e5, gmax = R.C.H0 * 0.0981 > 5.5 ? 10 : 6;
+    const bar = R.gaugeBar, gmax = R.C.H0 * 0.0981 > 5.5 ? 10 : 6;
     const gMode = !run || R.air ? 'idle' : primed ? 'static' : 'rise';
     o += sub ? gauge(176, GY - 52, [150, GY - 52], R.noLift ? R.C.H0 * 0.0981 : bar, gmax, gMode)
              : gauge(px + 44, py - 30, [px + 18 + 4, py - 30], R.noLift ? R.C.H0 * 0.0981 : bar, gmax, gMode);

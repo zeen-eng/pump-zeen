@@ -3,7 +3,8 @@
 // كل دالة تُرجع null أو { level: ok|warn|bad, title, detail, fixes:[{label, apply(state)}] }
 // ═══════════════════════════════════════════════════════════════
 import { MATERIALS, DIAMETERS, VELOCITY, innerD, sizeName } from '../data/materials.js';
-import { PUMP_TYPES, byId } from '../data/pumps.js';
+import { PUMP_TYPES, PUMPS, byId } from '../data/pumps.js';
+const MAX_CATALOG_Q = Math.max(...PUMPS.map(p => p.curve.at(-1)[0] * 0.06));
 import { recommendPump, recommendDiameters, requiredLengths, fitToCurve } from './recommend.js';
 import { n1, n2, n0 } from '../core/format.js';
 import { t } from '../i18n/index.js';
@@ -83,9 +84,19 @@ const RULES = [
     fixes: [{ label: t('ساوِ قطر السحب'), apply: s => { s.suction.d = s.discharge.d; } }] },
 
   R => R.q > 0 && R.s.discharge.valveK > 0 && { level: 'info', title: t('صمام الخنق'),
-    detail: t('صمام البوابة على الدفع مضبوط بمعامل K = {0} ليبقى التشغيل داخل المنحنى المنشور. يُضبط عند التركيب بمقياس ضغط على مخرج المضخة حتى يقرأ ≈ {1} م ({2} بار).', [n1(R.s.discharge.valveK), n1(R.h), n2(R.h * 0.0979)]), fixes: [] },
-  R => R.q > 0 && { level: 'info', title: t('قدرة المحرك'),
-    detail: t('قدرة العمود عند التشغيل ≈ {0} ك.واط من {1} ك.واط (P2 في الكتالوج). الكفاءة ≈ {2}٪ (تقديرية).', [n2(R.shaftKw), R.pump.kw, n0(R.eta * 100)]), fixes: [] },
+    detail: t('صمام البوابة على الدفع مضبوط بمعامل K = {0} ليبقى التشغيل داخل المنحنى المنشور. يُضبط عند التركيب بمقياس ضغط على مخرج المضخة (قبل الصمام) حتى يقرأ ≈ {1} م ({2} بار) والمضخة تعمل. هذه القراءة أقل من الضاغط الكلي {3} م لأنها لا تشمل رفع السحب وفقده.', [n1(R.s.discharge.valveK), n1(R.gaugeM), n2(R.gaugeBar), n1(R.h)]), fixes: [] },
+  R => R.q > 0 && { level: R.load <= 1 ? 'ok' : R.load <= 1.6 ? 'warn' : 'bad', title: t('حمل المحرك'),
+    detail: t('قدرة العمود عند التشغيل ≈ {0} ك.واط، أي {1}٪ من قدرة المحرك {2} ك.واط (P2 في الكتالوج). الكفاءة ≈ {3}٪ (تقديرية).', [n2(R.shaftKw), n0(R.load * 100), R.pump.kw, n0(R.eta * 100)])
+      + (R.load > 1 ? ' ' + t('الحمل فوق القدرة الاسمية: الكتالوج لا يذكر معامل خدمة، فاسأل المورد عنه (محركات 60 Hz الصغيرة يصل معاملها عادة إلى 1.4–1.6) قبل الاعتماد عليها، أو اختر محركاً أكبر.') : ''),
+    fixes: R.load > 1 ? [fixPump] : [] },
+
+  R => R.q > 0 && R.D.qReq > 0 && R.q > 2 * R.D.qReq && { level: 'warn', title: t('المضخة أكبر من اللازم'),
+    detail: t('تضخ {0} م³/س والمطلوب {1} م³/س (×{2}). تملأ الخزان العلوي في {3} دقيقة فتشتغل وتطفّي كثيراً، وهذا يتعب المحرك والعوامة ويرفع الطرق المائي. اختر أصغر مضخة تكفي، أو قلّل ساعات الضخ في الظروف.', [n2(R.q), n2(R.D.qReq), n1(R.q / R.D.qReq), n0(R.fillMin)]),
+    fixes: [fixPump] },
+
+  R => R.D.qReq > MAX_CATALOG_Q && { level: 'bad', title: t('الطلب أكبر من كتالوج الأداة'),
+    detail: t('المبنى يحتاج {0} م³/س، وأعلى تدفق لأي مضخة في الكتالوج الحالي {1} م³/س. زِد ساعات الضخ، أو قسّم الطلب على أكثر من مضخة، أو اطلب من المورد مضخة أكبر؛ نتائج هذا التصميم غير كافية.', [n2(R.D.qReq), n1(MAX_CATALOG_Q)]),
+    fixes: [{ label: t('زِد ساعات الضخ إلى {0}', [Math.min(24, Math.ceil(R.D.daily / MAX_CATALOG_Q * 1.1))]), apply: s => { s.env.pumpingHours = Math.min(24, Math.ceil(R.D.daily / MAX_CATALOG_Q * 1.1)); } }] },
 
   R => R.q > 0 && { level: R.pMaxBar <= R.pnBar ? 'ok' : 'bad', title: t('الطرق المائي وضغط الماسورة'),
     detail: t('ارتفاع الضغط عند إغلاق مفاجئ ≈ {0} م (جوكوفسكي). أقصى ضغط {1} بار، وتحمّل {2} {3} بار{4}. صمام عدم رجوع زنبركي سريع الإغلاق يقلل الطرق.', [n1(R.surge), n1(R.pMaxBar), MATERIALS[R.s.discharge.mat].name, n1(R.pnBar), R.derate < 1 ? t(' بعد تخفيض الحرارة') : '']),

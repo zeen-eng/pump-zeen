@@ -10,6 +10,7 @@ import { t } from '../i18n/index.js';
 $$('[data-logo]').forEach(n => n.innerHTML = LOGO);
 $('#langSlot').append(langButton());
 const list = $('#list'), toc = $('#toc');
+list.replaceChildren(); toc.replaceChildren();   // تُستبدل النسخة الثابتة (لمحركات البحث) بالتفاعلية
 
 for (const [type, T] of Object.entries(PUMP_TYPES)) {
   const pumps = PUMPS.filter(p => p.type === type), src = SOURCES[pumps[0].src];

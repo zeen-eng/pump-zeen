@@ -64,6 +64,14 @@ export function solve(s, pumpId) {
   const inletBar = sub ? 0 : Math.max(0, -g.lift) * w.rho * G / 1e5;
   const casingBar = w.rho * G * C.H0 / 1e5 + inletBar;
 
+  // قراءة مقياس الضغط على مخرج المضخة (قبل صمام الخنق):
+  // سطحية: الضاغط الكلي ناقص رفع السحب وفقده (الضغط عند الدخول تحت الجوي)
+  // غاطسة: المقياس على رأس الماسورة فوق الأرض، فيُطرح العمق من المضخة إلى المقياس وفقد ذلك الجزء
+  const gaugeM = q <= 0 ? 0 : sub
+    ? Math.max(0, h - (g.d + 0.6) - L.d.hf * Math.min(1, (g.d + 0.6) / Math.max(s.discharge.L, 0.1)))
+    : Math.max(0, h - g.lift - (L.s ? L.s.h : 0));
+  const gaugeBar = gaugeM * w.rho * G / 1e5;
+
   // الطاقة
   const D = demand(s);
   const runH = q > 0 ? D.daily / q : Infinity;
@@ -80,7 +88,8 @@ export function solve(s, pumpId) {
     leak: dischargeShort && q > 0 && !suctionShort,
     cavitation: !sub && q > 0 && !suctionShort && npsha < npshr,
     flows: q > 0 && !suctionShort && !dischargeShort,
-    surge, pMaxBar, pnBar, derate, casingBar, inletBar, etaM,
+    surge, pMaxBar, pnBar, derate, casingBar, inletBar, etaM, gaugeM, gaugeBar,
+    load: shaftKw / pump.kw,
     D, runH, kwhDay, costYear,
     serviceKw: shaftKw * SERVICE_FACTOR,
     fillMin: s.roof ? s.roof.vol / Math.max(q, 1e-6) * 60 : 0,

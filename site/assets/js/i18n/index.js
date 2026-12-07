@@ -8,9 +8,18 @@
 import { EN } from './en.js';
 
 const KEY = 'pz.lang';
-const read = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
-// الإنجليزية هي اللغة الافتراضية؛ العربية عند اختيارها صراحة
-export const lang = read() === 'ar' ? 'ar' : 'en';
+// ترتيب اختيار اللغة: ?lang= في الرابط (ويُحفظ) ← اختيار الزائر السابق ← لغة المتصفح (عربي ← عربي، غير ذلك ← إنجليزي)
+function read() {
+  try {
+    const q = new URLSearchParams(location.search).get('lang');
+    if (q === 'ar' || q === 'en') { localStorage.setItem(KEY, q); return q; }
+    const saved = localStorage.getItem(KEY);
+    if (saved === 'ar' || saved === 'en') return saved;
+  } catch {}
+  const nav = (typeof navigator !== 'undefined' && (navigator.languages?.[0] || navigator.language)) || '';
+  return /^ar\b/i.test(nav) ? 'ar' : 'en';
+}
+export const lang = read();
 export const isEn = lang === 'en';
 
 export function t(s, vars) {
