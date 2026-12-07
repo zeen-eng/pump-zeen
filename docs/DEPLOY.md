@@ -55,3 +55,9 @@ node tools/build-edge.mjs $(git rev-parse HEAD)   # ثبّت الـ Worker عل�
 ## التعديل لاحقاً
 
 عدّل الملفات في `site/` (الجدول في `README.md` يدلك على الملف)، ثم `git push`. لا تعدّل `deploy/worker.js` يدوياً؛ يُولَّد من `site/`.
+
+## طلب عرض السعر (Brevo)
+- الـ Worker يستقبل `POST /api/quote` ويرسل الطلب بالبريد عبر Brevo API.
+- المفتاح سري في Cloudflare: Workers & Pages → pump-zeen → Settings → Variables and Secrets → `BREVO_API_KEY` (نوع Secret).
+- اختياري: `QUOTE_TO` (المستلم، الافتراضي zeen.sa@outlook.com) و`QUOTE_FROM` (مرسل موثّق في Brevo، الافتراضي no-reply@zeenpumps.com).
+- عند رفع نسخة جديدة من الـ Worker عبر API أضف `"keep_bindings": ["secret_text", "plain_text"]` في metadata حتى لا يُحذف المفتاح.
