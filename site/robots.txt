@@ -2,6 +2,7 @@ User-agent: *
 Allow: /$
 Allow: /index.html
 Allow: /catalog
+Allow: /booster
 Allow: /about
 Allow: /privacy
 Disallow: /app

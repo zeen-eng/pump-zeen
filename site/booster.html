@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-i18n-pending>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="محاكاة حيّة لمضخة ضغط منزلية مع خزان ضغط ومفتاح ضغط: افتح الحنفيات وراقب الضغط والتدفق وعدد مرات التشغيل." data-en="Live simulation of a home pressure pump with a pressure tank and pressure switch: open taps and watch pressure, flow and pump starts.">
+<meta name="referrer" content="no-referrer">
+<title data-en="Pressure pump simulator — ZeenPumps">محاكاة مضخة الضغط — ZeenPumps</title>
+<link rel="canonical" href="https://zeenpumps.com/booster.html">
+<link rel="alternate" hreflang="en" href="https://zeenpumps.com/booster.html?lang=en">
+<link rel="alternate" hreflang="ar" href="https://zeenpumps.com/booster.html?lang=ar">
+<link rel="alternate" hreflang="x-default" href="https://zeenpumps.com/booster.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ZeenPumps">
+<meta property="og:title" content="Pressure pump simulator — ZeenPumps">
+<meta property="og:description" content="Live simulation of a home pressure pump with a pressure tank and pressure switch.">
+<meta property="og:url" content="https://zeenpumps.com/booster.html">
+<meta property="og:image" content="https://zeenpumps.com/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><!-- /seo -->
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/booster.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html" aria-label="ZeenPumps"><span data-logo></span>ZeenPumps</a>
+  <span class="project" data-i18n>محاكاة مضخة الضغط</span>
+  <span id="langSlot"></span>
+  <a class="btn quiet" href="app.html" data-i18n>المصمم</a>
+  <a class="btn quiet" href="catalog.html" data-i18n>الكتالوج</a>
+</header>
+<main class="bz">
+  <section class="bz-intro">
+    <h1 data-i18n>محاكاة مضخة الضغط المنزلية</h1>
+    <p data-i18n>منظومة كما تُركَّب في البيوت: خزان أرضي، مضخة ضغط، صمام عدم رجوع، خزان ضغط بغشاء ومفتاح ضغط، وحنفيات على دورين. شغّل القاطع وافتح الحنفيات وراقب الضغط والتدفق لحظة بلحظة.</p>
+  </section>
+
+  <div class="bz-grid">
+    <div class="sheet bz-sheet">
+      <div class="sheet-frame"><div class="scene-scroll"><svg id="bzScene" viewBox="0 140 1000 400" role="img" aria-label="مقطع منظومة مضخة الضغط" data-i18n-aria direction="rtl"></svg></div></div>
+      <div id="bzAlert" class="bz-alert" role="status" aria-live="polite"></div>
+      <div class="bz-kpis" id="bzKpis"></div>
+    </div>
+
+    <aside class="bz-panel" aria-label="لوحة التحكم" data-i18n-aria>
+      <section class="bz-box">
+        <h2 data-i18n>التشغيل</h2>
+        <label class="bz-sw"><input type="checkbox" id="breaker"><span data-i18n>القاطع الكهربائي</span></label>
+        <div class="bz-seg" role="group" aria-label="نمط التحكم" data-i18n-aria>
+          <button type="button" data-auto="1" data-i18n>تلقائي بمفتاح الضغط</button><button type="button" data-auto="0" data-i18n>يدوي</button>
+        </div>
+        <label class="bz-field"><span data-i18n>المضخة</span><select id="pump"></select></label>
+        <div class="bz-seg" role="group" aria-label="سرعة المحاكاة" data-i18n-aria id="speed">
+          <button type="button" data-speed="1">1×</button><button type="button" data-speed="4">4×</button><button type="button" data-speed="12">12×</button>
+        </div>
+        <button type="button" class="btn quiet" id="reset" data-i18n>إعادة البدء</button>
+      </section>
+      <section class="bz-box">
+        <h2 data-i18n>نقاط الاستخدام</h2>
+        <div id="taps"></div>
+      </section>
+      <section class="bz-box">
+        <h2 data-i18n>مفتاح الضغط وخزان الضغط</h2>
+        <div id="pressureCtl"></div>
+      </section>
+      <section class="bz-box">
+        <h2 data-i18n>السحب والتغذية</h2>
+        <div id="suctionCtl"></div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="bz-charts">
+    <div class="sheet">
+      <h2 data-i18n>سجل الضغط في آخر دقيقة</h2>
+      <p class="muted small" data-i18n>الشكل المسنّن طبيعي: المضخة تدور عند ضغط التشغيل وتقف عند ضغط الإيقاف، وبينهما يفرغ خزان الضغط ماءه المفيد.</p>
+      <svg id="bzLog" direction="ltr" viewBox="0 0 640 230" role="img" aria-label="سجل الضغط" data-i18n-aria></svg>
+    </div>
+    <div class="sheet">
+      <h2 data-i18n>منحنى المضخة ونقطة التشغيل</h2>
+      <p class="muted small" data-i18n>منحنى النظام يرتفع مع التدفق لأنه = الضغط المطلوب + رفع السحب + فقد ماسورة السحب. النقطة هي التشغيل الآن.</p>
+      <svg id="bzCurve" direction="ltr" viewBox="0 0 640 230" role="img" aria-label="منحنى المضخة" data-i18n-aria></svg>
+    </div>
+  </section>
+
+  <section class="sheet bz-checks">
+    <h2 data-i18n>فحص الإعدادات</h2>
+    <ul id="bzChecks" class="bz-list"></ul>
+    <p class="muted small" id="bzSource"></p>
+  </section>
+</main>
+<footer class="site-foot">
+  <a href="about.html" data-i18n>من نحن</a> · <a href="about.html#contact" data-i18n>تواصل معنا</a> · <a href="privacy.html" data-i18n>سياسة الخصوصية</a>
+</footer>
+<script type="module" src="assets/js/pages/booster.js"></script>
+</body>
+</html>

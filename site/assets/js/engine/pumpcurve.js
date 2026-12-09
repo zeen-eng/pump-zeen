@@ -8,7 +8,7 @@ import { G } from './water.js';
 const RHO = 998, SHUTOFF_POWER = 0.45;
 // سقف واقعي لكفاءة المضخة (بدون المحرك) حسب النوع والحجم الصغير؛ إن تجاوزه نموذج P2 تُرفع قدرة العمود
 // (بعض موديلات 60 Hz تعمل فوق P2 الاسمي ضمن معامل خدمة المحرك)
-const ETA_CAP = { surface: 0.6, selfprime: 0.4, sub: 0.6 };
+const ETA_CAP = { surface: 0.6, selfprime: 0.4, sub: 0.6, peripheral: 0.35 };
 
 export function curveOf(pump) {
   const pts = pump.curve.map(([lpm, h]) => [lpm * 0.06, h]); // لتر/دقيقة → م³/س
@@ -28,7 +28,7 @@ export function curveOf(pump) {
   // BEP: من بيانات الموديل إن وُجدت (pump.qBep م³/س)، وإلا قمة منحنى الكفاءة المحسوب أعلاه
   // (يُبحث عنها بين 50٪ و90٪ من آخر تدفق منشور، لأن طرفي الجدول نادراً ما يكونان BEP)
   const qBep = pump.qBep || peak(eta, 0.5 * qMax, 0.9 * qMax), etaBep = eta(qBep);
-  const npshr = q => pump.type === 'sub' ? 0 : (pump.type === 'selfprime' ? 1.2 : 1.8) + 2.2 * (q / qMax) ** 2;
+  const npshr = q => pump.type === 'sub' ? 0 : (pump.type === 'surface' ? 1.8 : 1.2) + 2.2 * (q / qMax) ** 2;
   return { pts, qMax, H, qBep, etaBep, eta, shaftKw, npshr, H0: pts[0][1] };
 }
 

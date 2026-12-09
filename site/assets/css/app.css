@@ -5,8 +5,8 @@
   background: var(--sheet); border-bottom: 1px solid var(--rule);
 }
 .topbar .brand { margin-inline-end: 18px; }
-.topbar .project { display: flex; align-items: center; gap: 8px; margin-inline-end: auto; color: var(--ink-2); font-size: var(--fs-1); }
-.topbar .project input { border: 0; border-bottom: 1px dashed var(--rule); background: transparent; font-size: var(--fs-2); color: var(--ink); width: 200px; padding: 4px 2px; }
+.topbar .project { display: flex; min-width: 0; align-items: center; gap: 8px; margin-inline-end: auto; color: var(--ink-2); font-size: var(--fs-1); }
+.topbar .project input { border: 0; border-bottom: 1px dashed var(--rule); background: transparent; font-size: var(--fs-2); color: var(--ink); width: 200px; min-width: 90px; padding: 4px 2px; }
 .topbar .project input:focus { outline: none; border-bottom-color: var(--ink); }
 .user-chip { display: flex; align-items: center; gap: 8px; font-size: var(--fs-1); color: var(--ink-2); padding-inline: 8px; border-inline-start: 1px solid var(--rule); margin-inline-start: 4px; }
 .user-chip b { color: var(--ink); font-weight: 500; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -59,8 +59,8 @@
 .sequence li.done { color: var(--ink-2); } .sequence li.done::before { content: "✓"; background: var(--ink); color: var(--sheet); border-color: var(--ink); }
 .sequence li.now { color: var(--ink); font-weight: 600; } .sequence li.now::before { border-color: var(--ink); border-width: 2px; }
 
-@media (max-width: 1320px) { .topbar .project > span, .user-chip > span { display: none; } }
-@media (max-width: 1180px) { .topbar .btn .lbl { display: none; } .topbar .btn { padding: 0 10px; } }
+@media (max-width: 1480px) { .topbar .project > span, .user-chip > span { display: none; } .topbar .project input { width: 150px; } }
+@media (max-width: 1400px) { .topbar .btn .lbl { display: none; } .topbar .btn { padding: 0 10px; } }
 @media (max-width: 980px) {
   .workspace { grid-template-columns: minmax(0, 1fr); }
   .inspector { position: static; max-height: none; }
